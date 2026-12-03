@@ -3,6 +3,7 @@
 #include <YoutubeExplode/Channels/ChannelClient.hpp>
 #include <YoutubeExplode/Http/HttpClient.hpp>
 #include <YoutubeExplode/JavaScript/IJsEngine.hpp>
+#include <YoutubeExplode/Music/MusicClient.hpp>
 #include <YoutubeExplode/Playlists/PlaylistClient.hpp>
 #include <YoutubeExplode/Search/SearchClient.hpp>
 #include <YoutubeExplode/Videos/VideoClient.hpp>
@@ -60,6 +61,8 @@ public:
     const Channels::ChannelClient& channels() const noexcept { return channels_; }
     /// Operations related to YouTube search.
     const Search::SearchClient& search() const noexcept { return search_; }
+    /// Raw YouTube Music (music.youtube.com) requests in this client's session.
+    const Music::MusicClient& music() const noexcept { return music_; }
 
     // ---- Convenience shortcuts ------------------------------------------------------------
 
@@ -72,6 +75,12 @@ public:
                                                       const CancellationToken& ct = {}) const {
         return videos_.streams().getManifest(videoId, ct);
     }
+    /// Starts a new anonymous YouTube session: forgets the visitor data and every cookie YouTube set (the consent
+    /// cookie and the initial cookies stay). YouTube runs its playback experiments per session; when the stream URLs
+    /// of one session are refused (HTTP 403) while a fresh session gets working ones, this is the remedy. Shared by
+    /// all copies of this client; thread-safe.
+    void resetSession() const;
+
     /// Same as search().getVideos(query, maxCount).
     std::vector<Search::VideoSearchResult> searchVideos(const std::string& query, std::size_t maxCount = 20,
                                                         const CancellationToken& ct = {}) const {
@@ -84,6 +93,7 @@ private:
     Playlists::PlaylistClient playlists_;
     Channels::ChannelClient channels_;
     Search::SearchClient search_;
+    Music::MusicClient music_;
 };
 
 /// Short alias.

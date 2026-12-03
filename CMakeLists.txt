@@ -39,6 +39,7 @@ add_library(YoutubeExplode STATIC
     src/Http/HttpClient.cpp
     src/Http/WinHttpClient.cpp
     src/Playlists/PlaylistClient.cpp
+    src/Music/MusicClient.cpp
     src/Music/TrackMatcher.cpp
     src/Search/SearchClient.cpp
     src/Utils/Crypto.cpp
@@ -78,6 +79,13 @@ elseif(YTE_HTTP_BACKEND STREQUAL "CURL")
     target_link_libraries(YoutubeExplode PUBLIC CURL::libcurl)
 else()
     message(FATAL_ERROR "Unknown YTE_HTTP_BACKEND '${YTE_HTTP_BACKEND}' (expected WINHTTP or CURL).")
+endif()
+
+if(NOT WIN32)
+    # The track matcher's Unicode folding (decomposition, case, character classes): GLib's tables (Windows: its own).
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(YTE_GLIB REQUIRED IMPORTED_TARGET GLOBAL glib-2.0)
+    target_link_libraries(YoutubeExplode PRIVATE PkgConfig::YTE_GLIB)
 endif()
 
 if(MSVC)

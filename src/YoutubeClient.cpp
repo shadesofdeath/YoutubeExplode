@@ -6,7 +6,7 @@ namespace YoutubeExplode {
 
 YoutubeClient::YoutubeClient(YoutubeClientOptions options)
     : context_(std::make_shared<detail::ClientContext>(std::move(options))), videos_(context_), playlists_(context_),
-      channels_(context_), search_(context_) {}
+      channels_(context_), search_(context_), music_(context_) {}
 
 YoutubeClient::YoutubeClient() : YoutubeClient(YoutubeClientOptions{}) {}
 
@@ -23,5 +23,7 @@ YoutubeClient::YoutubeClient(std::shared_ptr<Http::IHttpClient> httpClient)
           options.httpClient = std::move(httpClient);
           return options;
       }()) {}
+
+void YoutubeClient::resetSession() const { context_->resetSession(); }
 
 } // namespace YoutubeExplode
